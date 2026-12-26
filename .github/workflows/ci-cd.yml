@@ -57,3 +57,15 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v4
+    notify:
+    name: Notify
+    runs-on: ubuntu-latest
+    needs: deploy
+    env:
+      WEBHOOK: ${{ secrets.DEPLOY_WEBHOOK }}
+    steps:
+      - name: Send Deployment Notification
+        run: |
+          echo "deployment finished"
+          echo "Notifying monitoring endpoint (URL masked): $WEBHOOK"
+          curl -s -o /dev/null -w "Webhook responded with status: %{http_code}\n" "$WEBHOOK" || true
