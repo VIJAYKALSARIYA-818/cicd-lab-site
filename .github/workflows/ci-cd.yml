@@ -1,4 +1,4 @@
-name: CI/CD Pipeline - State Site
+name: CI/CD Pipeline - Static Site
 
 on:
   push:
@@ -11,26 +11,26 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: 'pages'
   cancel-in-progress: false
 
 jobs:
   build:
-    name: build
+    name: Build
     runs-on: ubuntu-latest
     env:
       APP_ENV_MSG: ${{ secrets.APP_ENV_MSG }}
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Show Build info (secrets auto-mask in logs)
         run: |
-          echo "Building Static Sites...."
+          echo "Building Static Site..."
           echo "Building Message: $APP_ENV_MSG"
-          ls -la
+          ls -al
 
-      - name: Upload site as pages artifact
+      - name: Upload to GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
@@ -52,8 +52,8 @@ jobs:
     needs: test
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
-        id: deployment
+        id: deploy
         uses: actions/deploy-pages@v4
